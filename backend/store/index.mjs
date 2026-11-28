@@ -26,6 +26,9 @@ export function canonicalJSON(value, maxBytes = 65536) {
   if (Buffer.byteLength(result) > maxBytes) fail('PAYLOAD_TOO_LARGE');
   return result;
 }
+export const SCHEMA_VERSION = 2;
+/** Persisted input actions. 'jump' is legacy v1 (one-tick tap) and is accepted only so old evidence replays. */
+export const INPUT_ACTIONS = Object.freeze(['jump', 'jump_start', 'jump_end', 'duck_start', 'duck_end']);
 export function purchaseKey({ chainId, txHash, logIndex }) {
   if (chainId !== 1) fail('WRONG_CHAIN');
   return `1:${hex(txHash, 64)}:${int(logIndex)}`;
@@ -46,12 +49,17 @@ export class SessionStore {
       this.#db.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
       this.#tx(() => {
         const version = this.#one('PRAGMA user_version').user_version;
-        if (version > 1) fail('NEWER_SCHEMA');
+        if (version > SCHEMA_VERSION) fail('NEWER_SCHEMA');
         if (version === 0) {
           this.#db.exec(readFileSync(new URL('./migrations/001.sql', import.meta.url), 'utf8'));
           this.#db.exec('PRAGMA user_version=1');
           this.#run('INSERT INTO store_meta VALUES (?,?)', 'policy', canonicalJSON(this.#policy));
           this.#run('INSERT INTO store_meta VALUES (?,?)', 'clock', '0');
+        }
+        // Explicit, ordered, transactional migrations. Each runs exactly once; a crash rolls back to the prior version.
+        for (let v = Math.max(version, 1) + 1; v <= SCHEMA_VERSION; v++) {
+          this.#db.exec(readFileSync(new URL(`./migrations/${String(v).padStart(3, '0')}.sql`, import.meta.url), 'utf8'));
+          this.#db.exec(`PRAGMA user_version=${v}`);
         }
         if (this.#one('SELECT value FROM store_meta WHERE key=?', 'policy')?.value !== canonicalJSON(this.#policy)) fail('POLICY_MISMATCH');
       });
@@ -150,7 +158,7 @@ export class SessionStore {
     if (!Array.isArray(inputs) || !inputs.length || inputs.length > 256) fail('INVALID_ARGUMENT');
     const batch = inputs.map(i => {
       int(i.seq,1); int(i.tick,1);
-      if (!['jump','duck_start','duck_end'].includes(i.action)) fail('INVALID_ARGUMENT');
+      if (!INPUT_ACTIONS.includes(i.action)) fail('INVALID_ARGUMENT');
       return { seq: i.seq, tick: i.tick, action: i.action };
     });
     return this.#tx(() => {

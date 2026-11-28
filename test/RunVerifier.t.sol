@@ -36,9 +36,26 @@ contract RunVerifierTest {
 
     function testDigestVectors() public {
         VM.prank(LEDGER);
-        require(verifier.domainSeparator() == 0x5554712f258a5cdf4b53d60556d6d01206ac547a67915166199694c6e699cd7b);
-        require(_admissionDigest(_admission()) == 0x463543220206e4cb38c9654822fd20fd5f02a756a5b61f3f7847d264f795a01a);
-        require(_scoreDigest(_score()) == 0xd06f5c333c1ff917a33683acdca4ba7aba724a2c4c45188fd12578a730f794e1);
+        require(verifier.domainSeparator() == 0xac058b1c39d060b4471b3dde9f267d532462c6cddb5a1f4767440eb119f65a3b);
+        require(_admissionDigest(_admission()) == 0x915ddd7dff55aa5e7af645647f87b134981537a4080b1e0c138c9334d68cf842);
+        require(_scoreDigest(_score()) == 0x0a15720ce9dbb39bd9889f99e6759fc8a2cc0f5937a092f9d6e6d19b545f8b75);
+    }
+
+    function testSeedVectors() public {
+        bytes32 secret = 0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e;
+        bytes32 blockHash = 0xabababababababababababababababababababababababababababababababab;
+        VM.prank(LEDGER);
+        require(
+            verifier.seedCommitment(WALLET, 9, secret) == 0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3
+        );
+        VM.prank(LEDGER);
+        require(verifier.deriveSeed(3, secret, blockHash) == 3417026948);
+        VM.prank(OTHER_LEDGER);
+        require(verifier.deriveSeed(3, secret, blockHash) != 3417026948);
+    }
+
+    function testScoreSessionIdIsEntryId() public pure {
+        require(_score().sessionId == bytes32(uint256(3)));
     }
 
     function testExpiryBoundary() public {
@@ -146,6 +163,18 @@ contract RunVerifierTest {
         admission = _admission();
         admission.expiry++;
         _rejectAdmission(admission, signature);
+        admission = _admission();
+        admission.rulesHash = bytes32(0);
+        _rejectAdmission(admission, signature);
+        admission = _admission();
+        admission.termsHash = bytes32(0);
+        _rejectAdmission(admission, signature);
+        admission = _admission();
+        admission.policyHash = bytes32(0);
+        _rejectAdmission(admission, signature);
+        admission = _admission();
+        admission.seedCommitment = bytes32(0);
+        _rejectAdmission(admission, signature);
     }
 
     function testScoreBindsEveryField() public {
@@ -199,7 +228,9 @@ contract RunVerifierTest {
     }
 
     function _admission() private pure returns (RunVerifier.Admission memory) {
-        return RunVerifier.Admission(WALLET, 1, 5, 42, 9, EXPIRY);
+        return RunVerifier.Admission(
+            WALLET, 1, 5, 42, 9, EXPIRY, bytes32(uint256(5)), bytes32(uint256(7)), bytes32(uint256(8)), bytes32(uint256(4))
+        );
     }
 
     function _score() private pure returns (RunVerifier.Score memory) {
