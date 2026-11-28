@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">PEPE RUN</title>
+  <desc id="desc">A grinning green frog sprints to the right above gold speed marks on an ink-black square.</desc>
+
+  <rect id="background" width="512" height="512" fill="#101411"/>
+
+  <g id="speed-marks" fill="#FFC65A">
+    <path d="M61 269h65l-14 18H48z"/>
+    <path d="M69 301h39l-12 15H58z"/>
+    <path d="M204 413h103l-15 16H191z"/>
+  </g>
+
+  <g id="frog" stroke="#101411" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path id="far-arm" fill="#3D9C4E" d="m255 217 43 20 26-16 13-23c4-10 17-14 26-6 8 6 9 16 4 25l-15 30c-3 6-7 10-13 13l-33 18c-8 4-17 4-25 1l-52-22z"/>
+    <path id="trailing-leg" fill="#3D9C4E" d="m232 302-39 51c-5 7-12 11-21 11l-37 1-15 21c-9 12-26 6-25-7l2-27c1-15 10-24 24-27l40-9 35-56z"/>
+    <path id="body" fill="#67C753" d="M283 195c-39-10-62 8-80 33-13 18-27 35-34 55-9 29 7 50 35 54 23 3 49-8 62-27l39-57c17-25 8-50-22-58z"/>
+    <path id="chest" fill="#BAF36C" stroke="none" d="M261 224c-10 15-11 33-27 51-12 14-28 24-48 33 15 13 45 4 65-14 15-14 24-31 39-53z"/>
+    <path id="leading-leg" fill="#67C753" d="m213 302 65-26c11-4 24-3 32 5l28 28 22-3c12-2 20 7 17 16-2 5-5 8-11 11l-26 14c-10 5-20 3-28-4l-25-21-53 27c-16 8-37 6-45-9-8-14 5-30 24-38z"/>
+    <path id="near-arm" fill="#67C753" d="m237 224-38 24-23-11c-9-5-20-1-24 8-4 8 0 17 8 22l28 17c8 5 18 5 26 0l32-19"/>
+    <path id="head" fill="#67C753" d="M223 167c-6-20 2-42 18-55 17-14 42-16 62-4 12-13 30-17 46-9 16 7 25 22 25 39 19 5 33 17 37 34 6 23-10 47-39 58-22 9-61 10-92 2-32-8-56-28-57-65z"/>
+    <path id="face-light" fill="#BAF36C" stroke="none" d="M231 180c22-16 57-10 84-10 29 0 48-14 72-9 13 3 18 10 18 20-2 18-19 32-39 39-31 11-88 5-112-10-13-8-19-18-23-30z"/>
+    <path id="near-eye" fill="#F4FFD9" stroke-width="8" d="M239 157c-1-22 14-37 32-37 17 0 30 13 31 34-19-3-41-2-63 3z"/>
+    <path id="far-eye" fill="#F4FFD9" stroke-width="8" d="M317 148c0-19 10-33 24-33 14 1 24 13 24 29-16-2-31-1-48 4z"/>
+    <path id="pupils" fill="#101411" stroke="none" d="M276 130c-7 0-12 7-12 15v8l23-1v-8c-1-8-5-14-11-14zm70-8c-6 0-10 6-10 14v8l19-1v-7c0-8-4-14-9-14z"/>
+    <path id="grin" fill="#101411" stroke="none" d="M254 181c35 14 90 13 132-10 4-2 8 2 6 6-14 27-49 37-84 34-24-2-44-10-57-23-4-4-1-9 3-7z"/>
+    <path id="cheek" fill="none" stroke="#3D9C4E" stroke-width="7" d="m247 181 10-6"/>
+  </g>
+</svg>

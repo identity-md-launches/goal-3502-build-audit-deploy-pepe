@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050805">
+  <meta name="description" content="PEPE RUN — RUN. SURVIVE. WIN. Free practice of the 2D Pepe endless runner.">
+  <title>PEPE RUN — RUN. SURVIVE. WIN.</title>
+  <link rel="icon" href="../media/logo/logo.png">
+  <link rel="stylesheet" href="css/practice.css">
+  <script type="module" src="js/main.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#play">Skip to game</a>
+  <header class="top">
+    <img class="logo" src="../media/logo/logo.png" alt="" width="40" height="40">
+    <div class="brand">
+      <h1>PEPE RUN</h1>
+      <p class="slogan">RUN. SURVIVE. WIN.</p>
+    </div>
+    <button id="sound" class="chip" type="button" aria-pressed="false" title="Sound (M)">Sound: off</button>
+  </header>
+
+  <main>
+    <section id="play" class="play" aria-labelledby="play-title">
+      <h2 id="play-title" class="sr-only">Free practice</h2>
+
+      <dl class="hud" aria-label="Run status">
+        <div><dt>Distance</dt><dd id="hud-distance">0 m</dd></div>
+        <div><dt>Speed</dt><dd id="hud-speed">0.0 m/s</dd></div>
+        <div><dt>Time</dt><dd id="hud-time">0:00</dd></div>
+        <div class="gold"><dt>Best</dt><dd id="hud-best">0 m</dd></div>
+      </dl>
+
+      <div class="stage" id="stage" data-phase="ready">
+        <canvas id="playfield" role="img" aria-label="PEPE RUN playfield">Your browser cannot draw the playfield.</canvas>
+        <div class="overlay" id="overlay">
+          <p class="ov-title" id="ov-title">PRACTICE</p>
+          <p class="ov-body" id="ov-body">Free practice. No wallet, no IMD, separate ranking.</p>
+          <button id="primary" class="cta" type="button">Play practice</button>
+          <p class="ov-hint">Space / ↑ jump · ↓ duck · P pause</p>
+        </div>
+        <button id="pause" class="pause-btn" type="button" aria-label="Pause" title="Pause (P)">II</button>
+        <pre id="perf" class="perf" hidden></pre>
+      </div>
+
+      <div class="pad" role="group" aria-label="Touch controls">
+        <button id="btn-duck" class="padbtn duck" type="button" aria-pressed="false" aria-label="Duck (hold)">▼ DUCK</button>
+        <button id="btn-jump" class="padbtn jump" type="button" aria-pressed="false" aria-label="Jump">▲ JUMP</button>
+      </div>
+
+      <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+      <p id="engine-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="rank-title">
+      <h2 id="rank-title">Practice ranking</h2>
+      <p class="note">Practice runs are stored only in this browser and never count toward the weekly jackpot.</p>
+      <ol id="ranking" class="ranking"></ol>
+      <p id="rank-empty" class="note">No practice runs yet. Your top 10 appear here.</p>
+      <p class="note">Runs played here: <span id="plays">0</span> · <button id="reset" class="link" type="button">Reset practice records</button></p>
+    </section>
+
+    <section class="panel locked" aria-labelledby="paid-title" id="paid">
+      <h2 id="paid-title">Weekly jackpot play</h2>
+      <p class="note">Paid runs (1 IMD), skins and the Royal pass need a wallet and the verified contracts.
+        They are not available on this practice page yet. Nothing here asks for a wallet or a payment.</p>
+      <button type="button" class="cta ghost" disabled aria-disabled="true">Play for jackpot — coming soon</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>PEPE RUN · Free practice · <span id="seed-label">Seed: —</span></p>
+  </footer>
+</body>
+</html>

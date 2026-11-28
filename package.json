@@ -1,0 +1,15 @@
+{
+  "name": "peperun",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PEPE RUN — RUN. SURVIVE. WIN.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test \"game/test/**/*.test.mjs\"",
+    "test:game": "node --test \"game/test/**/*.test.mjs\"",
+    "fixtures:game": "node game/tools/make-fixtures.mjs"
+  }
+}

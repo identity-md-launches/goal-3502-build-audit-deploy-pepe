@@ -1,0 +1,40 @@
+{
+  "image": "backgrounds.png",
+  "width": 960,
+  "height": 384,
+  "cellWidth": 320,
+  "cellHeight": 128,
+  "horizonY": 104,
+  "coordinateOrigin": "top-left",
+  "layerOrder": ["far", "mid", "near"],
+  "scrollRatios": {"far": 0.12, "mid": 0.38, "near": 0.72},
+  "worlds": [
+    {
+      "id": "lily-marsh",
+      "startDistanceMeters": 0,
+      "cells": {
+        "far": {"x": 0, "y": 0, "width": 320, "height": 128},
+        "mid": {"x": 320, "y": 0, "width": 320, "height": 128},
+        "near": {"x": 640, "y": 0, "width": 320, "height": 128}
+      }
+    },
+    {
+      "id": "neon-rooftops",
+      "startDistanceMeters": 400,
+      "cells": {
+        "far": {"x": 0, "y": 128, "width": 320, "height": 128},
+        "mid": {"x": 320, "y": 128, "width": 320, "height": 128},
+        "near": {"x": 640, "y": 128, "width": 320, "height": 128}
+      }
+    },
+    {
+      "id": "ruined-observatory",
+      "startDistanceMeters": 1000,
+      "cells": {
+        "far": {"x": 0, "y": 256, "width": 320, "height": 128},
+        "mid": {"x": 320, "y": 256, "width": 320, "height": 128},
+        "near": {"x": 640, "y": 256, "width": 320, "height": 128}
+      }
+    }
+  ]
+}

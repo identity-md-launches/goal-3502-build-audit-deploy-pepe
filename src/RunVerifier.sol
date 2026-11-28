@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+/// @notice Stateless EIP-712 verification for the calling ledger.
+/// @dev The ledger authenticates role configuration, enforces game policy and consumes authorizations.
+contract RunVerifier {
+    struct Admission {
+        address wallet;
+        uint8 action;
+        uint256 sku;
+        uint256 epoch;
+        uint256 nonce;
+        uint256 expiry;
+    }
+
+    struct Score {
+        address wallet;
+        bytes32 sessionId;
+        uint256 epoch;
+        uint256 distanceMeters;
+        bool royal;
+        bytes32 seedCommitment;
+        bytes32 rulesHash;
+        bytes32 replayHash;
+        uint256 expiry;
+    }
+
+    bytes32 public constant ADMISSION_TYPEHASH =
+        keccak256("Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry)");
+    bytes32 public constant SCORE_TYPEHASH = keccak256(
+        "Score(address wallet,bytes32 sessionId,uint256 epoch,uint256 distanceMeters,bool royal,bytes32 seedCommitment,bytes32 rulesHash,bytes32 replayHash,uint256 expiry)"
+    );
+    bytes32 private constant DOMAIN_TYPEHASH =
+        keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
+    bytes32 private constant NAME_HASH = keccak256("RunVerifier");
+    bytes32 private constant VERSION_HASH = keccak256("1");
+    uint256 private constant HALF_CURVE_ORDER = 0x7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0;
+
+    error InvalidRoles();
+    error Expired();
+    error InvalidSignature();
+
+    /// @notice The EIP-712 domain separator for the current chain and msg.sender.
+    function domainSeparator() public view returns (bytes32) {
+        return keccak256(abi.encode(DOMAIN_TYPEHASH, NAME_HASH, VERSION_HASH, block.chainid, msg.sender));
+    }
+
+    function admissionDigest(Admission calldata admission) public view returns (bytes32) {
+        return _digest(keccak256(abi.encode(ADMISSION_TYPEHASH, admission)));
+    }
+
+    function scoreDigest(Score calldata score) public view returns (bytes32) {
+        return _digest(keccak256(abi.encode(SCORE_TYPEHASH, score)));
+    }
+
+    /// @notice Reverts unless the authority signed a current admission for this ledger.
+    function verifyAdmission(Admission calldata admission, address authority, bytes calldata signature)
+        external
+        view
+        returns (bool)
+    {
+        if (authority == address(0)) revert InvalidRoles();
+        if (block.timestamp > admission.expiry) revert Expired();
+        _requireSignature(admissionDigest(admission), authority, signature);
+        return true;
+    }
+
+    /// @notice Reverts unless both distinct roles signed the same current score for this ledger.
+    function verifyScore(
+        Score calldata score,
+        address authority,
+        address replayVerifier,
+        bytes calldata authoritySignature,
+        bytes calldata replaySignature
+    ) external view returns (bool) {
+        if (authority == address(0) || replayVerifier == address(0) || authority == replayVerifier) {
+            revert InvalidRoles();
+        }
+        if (block.timestamp > score.expiry) revert Expired();
+
+        bytes32 digest = scoreDigest(score);
+        _requireSignature(digest, authority, authoritySignature);
+        _requireSignature(digest, replayVerifier, replaySignature);
+        return true;
+    }
+
+    function _digest(bytes32 structHash) private view returns (bytes32) {
+        return keccak256(abi.encodePacked(hex"1901", domainSeparator(), structHash));
+    }
+
+    function _requireSignature(bytes32 digest, address expectedSigner, bytes calldata signature) private pure {
+        if (signature.length != 65) revert InvalidSignature();
+
+        bytes32 r = bytes32(signature[0:32]);
+        bytes32 s = bytes32(signature[32:64]);
+        uint8 v = uint8(signature[64]);
+        if (r == bytes32(0) || s == bytes32(0) || uint256(s) > HALF_CURVE_ORDER || (v != 27 && v != 28)) {
+            revert InvalidSignature();
+        }
+
+        if (ecrecover(digest, v, r, s) != expectedSigner) revert InvalidSignature();
+    }
+}
